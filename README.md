@@ -3,7 +3,7 @@
 A one-screen promotion scorecard for a consumer goods brand. An independent project on **Tiger Analytics**, built
 with public information by Aditya Gupta, B.Tech, NSUT. It is not affiliated with or endorsed by Tiger Analytics.
 
-**Live prototype:** {{LIVE_URL}} | **Deck:** [report/report.pdf](report/report.pdf)
+**Live prototype:** https://tiger-analytics-client-case-a-one-s.vercel.app | **Deck:** [report/report.pdf](report/report.pdf)
 
 > **All promotion data is synthetic.** The findings show what the tool can find. They are not any company's real numbers.
 
