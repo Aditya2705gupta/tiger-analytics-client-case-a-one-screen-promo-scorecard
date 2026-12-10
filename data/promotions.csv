@@ -1,0 +1,49 @@
+promo_id,retailer,brand,mechanic,start_week,weeks,discount_pct,fixed_fee
+P01,Drugstore,Juice,10% off,2026-03-02,2,0.1,7300.0
+P02,Club store,Snacks,10% off,2026-03-09,2,0.1,6000.0
+P03,Discounter,Snacks,10% off,2026-03-09,3,0.1,6300.0
+P04,Drugstore,Cereal,Display only,2026-03-16,2,0.0,7900.0
+P05,Supermarket,Cereal,10% off,2026-03-23,2,0.1,7400.0
+P06,Supermarket,Juice,3 for 2,2026-03-23,3,0.22,5300.0
+P07,Supermarket,Snacks,20% off,2026-03-23,3,0.2,9700.0
+P08,Club store,Juice,3 for 2,2026-03-30,3,0.22,8600.0
+P09,Discounter,Cereal,Display only,2026-03-30,2,0.0,7500.0
+P10,Discounter,Juice,Display only,2026-04-06,2,0.0,8300.0
+P11,Drugstore,Snacks,10% off,2026-04-06,3,0.1,11800.0
+P12,Club store,Cereal,20% off,2026-04-13,3,0.2,10900.0
+P13,Discounter,Snacks,20% off,2026-05-11,2,0.2,6300.0
+P14,Drugstore,Cereal,Display only,2026-05-11,3,0.0,12500.0
+P15,Drugstore,Juice,3 for 2,2026-05-11,2,0.22,5200.0
+P16,Club store,Snacks,10% off,2026-05-18,3,0.1,8400.0
+P17,Supermarket,Juice,20% off,2026-05-18,3,0.2,9900.0
+P18,Supermarket,Cereal,3 for 2,2026-05-25,3,0.22,9500.0
+P19,Supermarket,Snacks,Display only,2026-05-25,2,0.0,5300.0
+P20,Club store,Juice,3 for 2,2026-06-01,3,0.22,6600.0
+P21,Discounter,Cereal,3 for 2,2026-06-01,2,0.22,3100.0
+P22,Discounter,Juice,20% off,2026-06-01,3,0.2,9900.0
+P23,Drugstore,Snacks,Display only,2026-06-08,3,0.0,8000.0
+P24,Club store,Cereal,Display only,2026-06-15,2,0.0,9100.0
+P25,Club store,Snacks,3 for 2,2026-07-13,3,0.22,7900.0
+P26,Discounter,Snacks,20% off,2026-07-13,3,0.2,5100.0
+P27,Drugstore,Cereal,3 for 2,2026-07-13,2,0.22,4200.0
+P28,Drugstore,Juice,20% off,2026-07-13,2,0.2,7200.0
+P29,Supermarket,Cereal,Display only,2026-07-20,2,0.0,5700.0
+P30,Supermarket,Juice,Display only,2026-07-27,2,0.0,10300.0
+P31,Club store,Juice,10% off,2026-08-03,3,0.1,11000.0
+P32,Supermarket,Snacks,20% off,2026-08-03,2,0.2,4400.0
+P33,Discounter,Cereal,Display only,2026-08-10,3,0.0,12200.0
+P34,Discounter,Juice,10% off,2026-08-10,2,0.1,4300.0
+P35,Club store,Cereal,3 for 2,2026-08-17,2,0.22,5900.0
+P36,Drugstore,Snacks,3 for 2,2026-08-17,3,0.22,9700.0
+P37,Club store,Snacks,3 for 2,2026-09-14,2,0.22,5100.0
+P38,Discounter,Snacks,3 for 2,2026-09-14,2,0.22,7800.0
+P39,Drugstore,Cereal,Display only,2026-09-14,2,0.0,9300.0
+P40,Drugstore,Juice,3 for 2,2026-09-14,3,0.22,10900.0
+P41,Supermarket,Cereal,20% off,2026-09-21,3,0.2,8700.0
+P42,Supermarket,Juice,20% off,2026-09-28,2,0.2,6600.0
+P43,Supermarket,Snacks,Display only,2026-09-28,2,0.0,7700.0
+P44,Club store,Juice,Display only,2026-10-05,3,0.0,8500.0
+P45,Discounter,Cereal,3 for 2,2026-10-05,2,0.22,4100.0
+P46,Discounter,Juice,Display only,2026-10-12,3,0.0,8100.0
+P47,Drugstore,Snacks,20% off,2026-10-12,3,0.2,11000.0
+P48,Club store,Cereal,3 for 2,2026-10-19,3,0.22,5400.0

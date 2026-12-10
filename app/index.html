@@ -4,29 +4,70 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Client case: a one-screen promo scorecard that shows a CPG brand which promotions actually lost money</title>
+  <title>Promotion scorecard</title>
   <style>
-    :root { --page: #f0f2f5; --panel: #fff; --text: #1c1e21; --text-2: #65676b; --line: #e4e6eb; --blue: #0866ff; }
+    :root { --page: #f0f2f5; --panel: #fff; --text: #1c1e21; --text-2: #5c5f64; --line: #e4e6eb; --blue: #0866ff;
+            --red: #b3261e; --red-bg: #fdecea; --amber: #7a5200; --amber-bg: #fff3d6; --green: #1a6e34; --green-bg: #e6f4ea; }
     * { box-sizing: border-box; }
     body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: var(--text); background: var(--page); }
-    header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+    header, main, footer { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
     header { display: flex; align-items: center; gap: 12px; padding-top: 24px; }
     h1 { font-size: 22px; margin: 0; flex: 1; }
-    .panel { background: var(--panel); border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.12); padding: 20px; margin: 16px 0; }
-    .btn { border: 0; border-radius: 6px; padding: 8px 12px; font: 600 14px system-ui, sans-serif; background: var(--line); cursor: pointer; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin: 16px 0; min-height: 520px; }
+    .btn { border: 0; border-radius: 6px; padding: 8px 12px; font: 600 14px system-ui, sans-serif; color: var(--text); background: var(--line); cursor: pointer; }
     .btn-blue { background: var(--blue); color: #fff; }
     footer { color: var(--text-2); font-size: 13px; padding-bottom: 32px; }
-    dialog { border: 0; border-radius: 10px; padding: 24px; width: min(440px, calc(100vw - 32px)); max-width: none; box-sizing: border-box; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
+    dialog { border: 0; border-radius: 10px; padding: 24px; width: min(440px, calc(100vw - 32px)); max-width: none; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
     dialog dt { font-weight: 600; margin-top: 10px; } dialog dd { margin: 2px 0 0; color: var(--text-2); }
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+    .controls label { font-size: 13px; color: var(--text-2); }
+    select { display: block; margin-top: 4px; font: inherit; color: var(--text); padding: 7px 8px; border: 1px solid #c4c8cf; border-radius: 6px; background: #fff; }
+    .seg { display: flex; border: 0; margin: 0 0 0 auto; padding: 0; min-width: 0; }
+    .seg label { position: relative; padding: 8px 14px; border: 1px solid #c4c8cf; font-size: 14px; color: var(--text); cursor: pointer; white-space: nowrap; }
+    .seg label:first-of-type { border-radius: 6px 0 0 6px; border-right: 0; } .seg label:last-of-type { border-radius: 0 6px 6px 0; }
+    .seg input { position: absolute; opacity: 0; } .seg label:has(:checked) { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+    .seg label:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 24px 0 8px; }
+    .summary strong { font-size: 28px; line-height: 1.2; } .summary .loss { font-size: 18px; color: var(--red); }
+    .meter { display: flex; gap: 2px; height: 10px; } .meter i { border-radius: 2px; }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 13px; color: var(--text-2); margin: 8px 0 16px; }
+    .legend b { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+    .legend label { margin-left: auto; color: var(--text); font-size: 14px; }
+    .hide { visibility: hidden; }
+
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th { text-align: right; font-size: 13px; font-weight: 600; color: var(--text-2); padding: 8px; border-bottom: 1px solid var(--line); }
+    td { text-align: right; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th:first-child, td:first-child { text-align: left; } td:not(:first-child) { white-space: nowrap; }
+    tr.row { cursor: pointer; } tr.row:hover { background: #f7f8fa; }
+    .open { font: inherit; text-align: left; background: none; border: 0; padding: 0; color: var(--text); cursor: pointer; }
+    .open b { display: block; } .open span { color: var(--text-2); font-size: 13px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .lost { color: var(--red); background: var(--red-bg); } .close { color: var(--amber); background: var(--amber-bg); }
+    .made { color: var(--green); background: var(--green-bg); } .none { color: var(--text-2); background: var(--line); }
+    td.detail { background: #f7f8fa; padding: 16px; text-align: left; }
+    .detail h2 { font-size: 15px; margin: 0 0 8px; } .detail h2 + table { margin-bottom: 4px; }
+    .bridge { display: grid; grid-template-columns: minmax(150px, 290px) 1fr 84px; gap: 6px 12px; align-items: center; margin-bottom: 20px; }
+    .bridge .src { display: block; color: var(--text-2); font-size: 12px; } .bridge .num { text-align: right; }
+    .bridge .total { font-weight: 700; border-top: 1px solid #c4c8cf; padding-top: 6px; align-self: stretch; }
+    .track { position: relative; height: 14px; } .track i { position: absolute; top: 0; bottom: 0; border-radius: 2px; background: #8a8f98; }
+    .detail table td, .detail table th { padding: 6px 8px; font-size: 14px; }
+    .narrow { display: none; }
+    .empty { padding: 40px 0; text-align: center; color: var(--text-2); }
+    @media (max-width: 720px) {
+      .panel { padding: 16px; } .controls label { flex: 1 1 130px; } select { width: 100%; }
+      .seg { margin: 0; width: 100%; } .seg label { flex: 1; text-align: center; padding: 8px 4px; }
+      .legend label { margin-left: 0; width: 100%; padding-top: 4px; }
+      .wide { display: none; } .narrow { display: block; margin-top: 4px; }.bridge { grid-template-columns: 1fr 76px; } .bridge .track, .bridge .bar { display: none; }
+      td, th { padding: 10px 4px; } td.detail { padding: 12px 8px; } .detail table td, .detail table th { padding: 6px 2px; }    }
+    @media (prefers-reduced-motion: no-preference) { .meter i { transition: flex-grow .2s; } }
   </style>
   <script>
-    // Live site only (*.vercel.app): the data comes from /api/data and usage goes to PostHog. Locally and in
-    // ./check.sh the same numbers come from data.json and nothing is tracked.
+    // Usage goes to PostHog on the live site only (*.vercel.app).
     const live = location.hostname.endsWith(".vercel.app");
-    // loadData() → {fetched_at, views: {name: rows}}. Data projects show fetched_at as "Data last updated".
-    window.loadData = () => (live ? fetch("/api/data").then((r) => (r.ok ? r.json() : Promise.reject())) : Promise.reject())
-      .catch(() => fetch("data.json").then((r) => r.json()));
+    window.loadData = () => fetch("data.json").then((r) => r.json());
     // track("step_done", {step: "..."}): events are screen_viewed, step_done and feature_used.
     window.track = () => {};
     if (live && "phc_tyJh4sL4Merm9C9ewi76XCGo4HarQcCXthbJfKyQY4tc".startsWith("phc_")) {
@@ -41,21 +82,35 @@
       document.head.append(s);
     }
   </script>
+  <script src="score.js"></script>
 </head>
 <body>
   <header>
-    <h1>Client case: a one-screen promo scorecard that shows a CPG brand which promotions actually lost money</h1>
+    <h1>Promotion scorecard</h1>
     <button class="btn" id="about">About</button>
   </header>
   <main>
     <section class="panel" id="app">
-      <!-- The prototype: one screen, real inputs that recompute results from the data in this folder. -->
+      <div class="controls">
+        <label>Month<select id="month"></select></label>
+        <label>Retailer<select id="retailer"></select></label>
+        <label>Brand<select id="brand"></select></label>
+        <fieldset class="seg" aria-label="View">
+          <label><input type="radio" name="view" value="sales">Sales report</label>
+          <label><input type="radio" name="view" value="margin" checked>Margin scorecard</label>
+        </fieldset>
+      </div>
+      <div class="summary" id="summary" aria-live="polite"></div>
+      <div class="meter" id="meter"></div>
+      <div class="legend"><span id="legend"></span>
+        <label id="afterLabel"><input type="checkbox" id="after" checked> Count the two weeks after</label></div>
+      <table><thead id="head"></thead><tbody id="rows"></tbody></table>
     </section>
   </main>
   <footer>Independent prototype built for Tiger Analytics by Aditya Gupta. Not affiliated with Tiger Analytics. Synthetic data.</footer>
 
   <dialog id="intro" aria-labelledby="intro-title">
-    <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">Client case: a one-screen promo scorecard that shows a CPG brand which promotions actually lost money</h2>
+    <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">Promotion scorecard</h2>
     <dl id="intro-body"></dl>
     <form method="dialog" style="margin-top:16px"><button class="btn btn-blue">Try it</button></form>
   </dialog>
@@ -64,12 +119,105 @@
     const intro = document.getElementById("intro");
     fetch("project.json").then((r) => r.json()).then(({ intro: i }) => {
       const rows = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
-      document.getElementById("intro-body").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd></dd>`).join("");
+      document.getElementById("intro-body").innerHTML = rows.map(([k]) => `<dt>${k}</dt><dd></dd>`).join("");
       document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = rows[n][1]));
-      if (!localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
+      // not on localhost: it would cover check.sh's screenshots
+      if (live && !localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
     }).catch(() => {});
     document.getElementById("about").onclick = () => intro.showModal();
 
+    const $ = (id) => document.getElementById(id);
+    const FLAGS = { "Lost money": ["lost", "--red"], "Too close": ["close", "#c98a00"], "Made money": ["made", "--green"], "Not scored": ["none", "#8a8f98"] };
+    const color = (f) => (FLAGS[f][1].startsWith("--") ? `var(${FLAGS[f][1]})` : FLAGS[f][1]);
+    const usd = (n) => (n < 0 ? "−" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("en-US");
+    const num = (n) => Math.round(n).toLocaleString("en-US");
+    const pct = (n) => (n === null ? "" : (n >= 0 ? "+" : "−") + Math.abs(Math.round(n * 100)) + "%");
+    const day = (iso) => new Date(iso + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    const monthName = (m) => new Date(m + "-01T00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+    let promos = [], skus = [], open = location.hash.slice(1);
+
+    const options = (id, all, values, name = (v) => v) =>
+      ($(id).innerHTML = `<option value="">${all}</option>` + values.map((v) => `<option value="${v}">${name(v)}</option>`).join(""));
+
+    function detail(p) {
+      if (p.flag === "Not scored") return "Not enough ordinary weeks before this promotion to compare with, or a cost is missing.";
+      const parts = [
+        ["Margin on extra units", "sales_weekly, sku_costs", p.extra_margin],
+        ["Discount on units that would have sold anyway", "sales_weekly, promotions", -p.discount_on_base],
+        ["Discount on extra units", "sales_weekly, promotions", -p.discount_on_extra],
+        ["Retailer fee", "promotions", -p.fixed_fee],
+        ...($("after").checked ? [["Sales lost or gained in the two weeks after", "sales_weekly, sku_costs", p.after_margin]] : []),
+      ];
+      // each bar starts where the one above ended
+      let at = 0;
+      const steps = parts.map(([, , v]) => { const from = at; at += v; return [Math.min(from, at), Math.max(from, at)]; });
+      const lo = Math.min(0, ...steps.map((s) => s[0])), span = Math.max(0, ...steps.map((s) => s[1])) - lo;
+      const bar = ([a, b], c) => `<div class="track" aria-hidden="true"><i style="left:${((a - lo) / span) * 100}%;width:${((b - a) / span) * 100}%;${c}"></i></div>`;
+      const bridge = parts.map(([k, src, v], i) => `<div>${k}<span class="src">${src}</span></div>${bar(steps[i], "")}<div class="num">${usd(v)}</div>`).join("") +
+        `<div class="total">Margin against no promotion</div><div class="total bar">${bar([Math.min(0, at), Math.max(0, at)], `background:${color(p.now.flag)}`)}</div><div class="num total">${usd(at)}</div>`;
+      const lines = skus.filter((s) => s.promo_id === p.promo_id).map((s) => {
+        const m = s.net_price - s.unit_cost;
+        const net = (s.promo_units - s.base_units) * m - s.promo_units * s.net_price * s.discount_pct + ($("after").checked ? (s.after_units - s.after_base_units) * m : 0);
+        return `<tr><td>${s.sku_name}</td><td>${num(s.base_units)}</td><td>${num(s.promo_units)}</td><td class="wide">$${s.net_price.toFixed(2)}</td><td class="wide">$${s.unit_cost.toFixed(2)}</td><td>${usd(net)}</td></tr>`;
+      }).join("");
+      const needed = p.now.needed === null ? "Each extra unit sold at a loss, so no sales lift breaks even." : `Needed a ${pct(p.now.needed)} sales lift to break even. Got ${pct(p.uplift)}.`;
+      return `<h2>${needed}</h2><div class="bridge">${bridge}</div>
+        <h2>SKUs, before the retailer fee</h2>
+        <table><thead><tr><th>SKU</th><th>Expected units</th><th>Sold</th><th class="wide">Price</th><th class="wide">Unit cost</th><th>Margin</th></tr></thead><tbody>${lines}</tbody></table>`;
+    }
+
+    function draw() {
+      const margin = document.querySelector("[name=view]:checked").value === "margin";
+      const rows = promos.filter((p) => (!$("month").value || p.start_week.startsWith($("month").value)) &&
+        (!$("retailer").value || p.retailer === $("retailer").value) && (!$("brand").value || p.brand === $("brand").value));
+      rows.forEach((p) => (p.now = score(p, $("after").checked)));
+      rows.sort((a, b) => (margin ? a.now.net - b.now.net : b.uplift - a.uplift));
+      const count = (f) => rows.filter((p) => p.now.flag === f).length;
+      const lost = rows.filter((p) => p.now.flag === "Lost money");
+      const up = rows.filter((p) => p.uplift > 0).length;
+      const n = rows.length, noun = n === 1 ? "promotion" : "promotions";
+      $("summary").innerHTML = !n ? "" : margin
+        ? `<strong>${lost.length} of ${n} ${noun} lost money</strong>${lost.length ? `<span class="loss">${usd(lost.reduce((s, p) => s + p.now.net, 0))} margin</span>` : ""}`
+        : `<strong>${up} of ${n} ${noun} raised sales</strong>`;
+      const shown = Object.keys(FLAGS).filter(count);
+      $("meter").innerHTML = margin ? shown.map((f) => `<i style="flex:${count(f)} 0 0;background:${color(f)}"></i>`).join("") : n ? `<i style="flex:1;background:#8a8f98"></i>` : "";
+      $("legend").innerHTML = margin ? shown.map((f) => `<span style="margin-right:16px"><b style="background:${color(f)}"></b>${f} ${count(f)}</span>`).join("") : "Units sold against the weeks before";
+      $("afterLabel").classList.toggle("hide", !margin);
+      $("head").innerHTML = n ? `<tr><th>Promotion</th><th class="wide">Units</th><th>Sales lift</th><th class="wide">Revenue</th>` +
+        (margin ? `<th class="wide">Cost</th><th>Margin against no promotion</th><th class="wide">Result</th>` : "") + "</tr>" : "";
+      $("rows").innerHTML = rows.map((p) => {
+        const badge = `<span class="badge ${FLAGS[p.now.flag][0]}">${p.now.flag}</span>`, isOpen = margin && open === p.promo_id;
+        const name = `<b>${p.retailer}, ${p.brand.toLowerCase()}</b><span>${p.mechanic}, ${p.weeks} weeks from ${day(p.start_week)}</span>`;
+        return `<tr class="${margin ? "row" : ""}" data-id="${p.promo_id}"><td>${margin ? `<button class="open" aria-expanded="${isOpen}">${name}</button>` : `<div class="open" style="cursor:default">${name}</div>`}</td>
+          <td class="wide">${num(p.units)}</td><td>${pct(p.uplift)}</td><td class="wide">${usd(p.revenue)}</td>` +
+          (margin ? `<td class="wide">${usd(p.product_cost + p.fixed_fee)}</td><td>${p.now.net === null ? "" : usd(p.now.net)}<span class="narrow">${badge}</span></td><td class="wide">${badge}</td>` : "") + "</tr>" +
+          (isOpen ? `<tr><td class="detail" colspan="7">${detail(p)}</td></tr>` : "");
+      }).join("") || `<tr><td class="empty" colspan="7" style="text-align:center">No promotions match. Choose another month, retailer or brand.</td></tr>`;
+    }
+
+    $("rows").onclick = (e) => {
+      const row = e.target.closest("tr.row");
+      if (!row) return;
+      open = open === row.dataset.id ? "" : row.dataset.id;
+      if (open) track("feature_used", { promo: open });
+      draw();
+      $("rows").querySelector(`[data-id="${row.dataset.id}"] .open`).focus();
+    };
+    for (const id of ["month", "retailer", "brand", "after"]) $(id).onchange = () => { track("step_done", { step: id }); draw(); };
+    document.querySelectorAll("[name=view]").forEach((r) => (r.onchange = () => { track("step_done", { step: "view_" + r.value }); draw(); }));
+
+    loadData().then(({ views }) => {
+      promos = views.scorecard; skus = views.sku_detail;
+      const uniq = (f) => [...new Set(promos.map(f))];
+      const months = uniq((p) => p.start_week.slice(0, 7));
+      options("month", "All months", months, monthName);
+      options("retailer", "All retailers", uniq((p) => p.retailer).sort());
+      options("brand", "All brands", uniq((p) => p.brand).sort());
+      $("month").value = open ? "" : months[0]; // newest month, the one in this month's review
+      draw();
+      if (open) document.querySelector(`[data-id="${CSS.escape(open)}"]`)?.scrollIntoView();
+      else { open = document.querySelector("tr.row").dataset.id; draw(); } // start on the biggest loss
+    }).catch(() => ($("summary").innerHTML = "The promotions didn't load. Reload the page to try again."));
   </script>
 </body>
 </html>

@@ -37,6 +37,8 @@ def load(eng=None, keep_tables: bool = False) -> list[str]:
     with eng.begin() as con:
         if not keep_tables:
             con.execute(text(f'CREATE SCHEMA IF NOT EXISTS "{SCHEMA}"'))
+            con.execute(text(f'SET LOCAL search_path TO "{SCHEMA}"'))
+            con.execute(text("DROP VIEW IF EXISTS promo_scorecard, promo_sku_margin"))  # or the tables can't be replaced
         existing = set(pd.read_sql(text("select table_name from information_schema.tables where table_schema = :s"),
                                    con, params={"s": SCHEMA})["table_name"])
         for path in sorted([*(ROOT / "data").glob("*.csv"), *(ROOT / "data" / "live").glob("*.csv")]):
@@ -47,7 +49,20 @@ def load(eng=None, keep_tables: bool = False) -> list[str]:
                 mode = "replace"
             pd.read_csv(path).to_sql(path.stem, con, schema=SCHEMA, if_exists=mode, index=False)
             tables.append(path.stem)
+        if not keep_tables:
+            con.execute(text((ROOT / "sql" / "views.sql").read_text()))
     return tables
+
+
+def write_app_data(eng=None) -> None:
+    """Save what the prototype shows to app/data.json, and one flat file for Tableau."""
+    eng = eng or engine()
+    views = {name: run(name, eng) for name in ("scorecard", "sku_detail")}
+    views["scorecard"]["start_week"] = views["scorecard"]["start_week"].astype(str)
+    body = ",".join(f'"{n}":{df.to_json(orient="records", double_precision=4, default_handler=str)}' for n, df in views.items())
+    (ROOT / "app" / "data.json").write_text('{"fetched_at":null,"views":{' + body + "}}")
+    for name, df in views.items():
+        df.round(4).to_csv(ROOT / "tableau" / f"{name}.csv", index=False)
 
 
 def snapshot(path: Path, eng=None) -> None:
@@ -89,3 +104,4 @@ if __name__ == "__main__":
     print("loaded:", ", ".join(load(eng)))
     for name in queries():
         print(f"{name}: {len(run(name, eng))} rows")
+    write_app_data(eng)

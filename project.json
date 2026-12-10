@@ -1,23 +1,26 @@
 {
-  "track": "REPLACE: product or data",
-  "teardown": "phone",
+  "track": "product",
+  "teardown": "none: consulting client, no consumer app",
   "dataSource": {
-    "kind": "REPLACE: live, api, kaggle or synthetic",
+    "kind": "synthetic",
     "urls": [],
-    "why": ""
+    "why": "Promotion costs are private, so no client or public extract has sales and cost together. The data is synthetic, and the generator keeps the true answer so the SQL can be marked against it."
   },
-  "title": "REPLACE: the outcome, not the tool",
-  "summary": "REPLACE: 2–3 sentences: the problem, what was built, the headline result",
-  "pitch": "REPLACE: one or two lines for the LinkedIn message, 40 words max",
-  "headlineMetric": "REPLACE: the one number, e.g. median refund wait 3.1 → 1.4 days",
+  "title": "23 of 48 promotions lost money, and every one of them had raised sales",
+  "summary": "A brand manager sees sales go up and repeats the promotion, because the cost sits in another team's sheet. I built a one-screen scorecard in SQL and Python that puts margin next to sales for each promotion. In the synthetic data, 23 of 48 promotions lost money, $211k in all, and all 23 had raised sales.",
+  "pitch": "I built a one-screen promotion scorecard for a CPG brand. In my synthetic data, 23 of 48 promotions lost money, and all 23 looked like wins on the sales report.",
+  "headlineMetric": "23 of 48 promotions (48%) lost money, all with higher sales (synthetic data)",
   "skills": [
     "SQL",
-    "Python"
+    "Python",
+    "Product thinking",
+    "Business analysis",
+    "Customer empathy"
   ],
   "intro": {
-    "problem": "REPLACE: what is broken today, one sentence",
-    "evidence": "REPLACE: the public evidence, one sentence",
-    "solution": "REPLACE: what this prototype does, one sentence",
-    "tryFirst": "REPLACE: the first thing to click or change"
+    "problem": "A sales report shows which promotions sold more. It can't show which ones lost money.",
+    "evidence": "Tiger Analytics' published case results are in margin: $17M of incremental margin for a US grocery retailer.",
+    "solution": "It puts margin next to sales for every promotion and shows where the money went.",
+    "tryFirst": "Switch between Sales report and Margin scorecard, then open a row."
   }
 }

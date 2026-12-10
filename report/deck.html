@@ -2,42 +2,159 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Client case: a one-screen promo scorecard that shows a CPG brand which promotions actually lost money</title>
+  <title>Client case: which promotions lost money</title>
   <style>
     /* Product deck: 16:9 landscape slides, one point per slide. check.sh prints it to report/report.pdf. */
     @page { size: 13.333in 7.5in; margin: 0; }
     * { box-sizing: border-box; }
-    body { margin: 0; font: 20px/1.4 Helvetica, Arial, sans-serif; color: #1c1e21; }
+    body { margin: 0; font: 20px/1.4 Helvetica, Arial, sans-serif; color: #1c1e21; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     section { width: 13.333in; height: 7.5in; padding: 0.7in 0.8in; page-break-after: always; overflow: hidden;
               display: flex; flex-direction: column; gap: 0.25in; }
     section:last-child { page-break-after: auto; }
-    h1 { font-size: 40px; margin: 0; line-height: 1.15; }
-    h2 { font-size: 30px; margin: 0; line-height: 1.2; }   /* the slide's point, as a full sentence */
-    .sub { color: #65676b; font-size: 18px; }
-    .cols { display: flex; gap: 0.5in; flex: 1; min-height: 0; }
+    h1 { font-size: 44px; margin: 0; line-height: 1.15; max-width: 10.5in; }
+    h2 { font-size: 32px; margin: 0; line-height: 1.2; }
+    p { margin: 0; }
+    .sub { color: #5c5f64; font-size: 20px; }
+    .cols { display: flex; gap: 0.6in; flex: 1; min-height: 0; }
     .cols > * { flex: 1; min-width: 0; }
-    img { max-width: 100%; max-height: 4.6in; object-fit: contain; border: 1px solid #e4e6eb; border-radius: 8px; }
-    blockquote { margin: 0; padding-left: 16px; border-left: 3px solid #0866ff; color: #444; }
-    table { border-collapse: collapse; font-size: 17px; }
-    th, td { border-bottom: 1px solid #e4e6eb; padding: 6px 12px; text-align: left; }
-    footer { margin-top: auto; font-size: 13px; color: #65676b; }
+    .cols h3 { font-size: 20px; margin: 0 0 8px; }
+    img.chart { width: 100%; max-height: 4.9in; object-fit: contain; }
+    .shot { flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: top; border: 1px solid #c4c8cf; border-radius: 8px; }
+    blockquote { margin: 0 0 8px; padding-left: 16px; border-left: 3px solid #0866ff; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #e4e6eb; padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { font-size: 17px; color: #5c5f64; }
+    .r { text-align: right; } .red { color: #b3261e; font-weight: 700; } .green { color: #1a6e34; font-weight: 700; }
+    .steps { display: flex; gap: 12px; margin-top: 0.4in; }
+    .steps div { flex: 1; border-top: 4px solid #c4c8cf; padding-top: 14px; } .steps .hurt { border-color: #b3261e; }
+    .steps b { display: block; margin-bottom: 6px; }
+    ul { margin: 0; padding-left: 24px; } li { margin-bottom: 12px; }
+    footer { margin-top: auto; font-size: 14px; color: #5c5f64; }
   </style>
 </head>
 <body>
-  <!-- 10–12 slides. Headline = the point. Few words, one real screen or one chart per slide. -->
-  <section>
-    <h1>Client case: a one-screen promo scorecard that shows a CPG brand which promotions actually lost money</h1>
-    <p class="sub">An independent product case study on Tiger Analytics by Aditya Gupta, NSUT.</p>
-    <footer>Not affiliated with or endorsed by Tiger Analytics.</footer>
+  <section style="justify-content:center">
+    <h1>23 of 48 promotions lost money, and every one of them had raised sales</h1>
+    <p class="sub">A client case for a consumer goods brand: a one-screen promotion scorecard.</p>
+    <p class="sub">Aditya Gupta, B.Tech, NSUT</p>
+    <footer>Independent case study on Tiger Analytics, not affiliated with or endorsed by it. All promotion data is synthetic.</footer>
   </section>
-  <section><h2>REPLACE: the problem, in one sentence</h2></section>
-  <section><h2>REPLACE: who feels it</h2><!-- 2–3 real review quotes from RESEARCH.md, with sources --></section>
-  <section><h2>REPLACE: where it happens in the journey</h2><!-- real screens from report/screens/ --></section>
-  <section><h2>REPLACE: the root cause</h2><!-- the why chain, with evidence --></section>
-  <section><h2>REPLACE: the fix</h2><!-- one feature to add, change or remove; before and after --></section>
-  <section><h2>REPLACE: try the prototype</h2><!-- screenshot + live link --></section>
-  <section><h2>REPLACE: how we know it worked</h2><!-- success metric, guardrail, A/B plan, sizing from the code --></section>
-  <section><h2>REPLACE: risks and trade-offs</h2></section>
-  <section><h2>REPLACE: what I'd do next</h2><!-- and how I used AI, and how I checked it --></section>
+
+  <section>
+    <h2>More sales doesn't mean more money: every red dot sold more and earned less</h2>
+    <img class="chart" src="charts/lift_vs_margin.svg" alt="Scatter of 48 promotions: sales lift against margin. 23 fall below zero margin although all have positive sales lift.">
+    <footer>Each mark is one promotion, March to October 2026. Synthetic data.</footer>
+  </section>
+
+  <section>
+    <h2>The brand manager asks for the promotion, and can't see what it cost</h2>
+    <div class="cols">
+      <div><h3>The brand manager</h3><p>Runs promotions with four retailers every month. Is asked one thing in the review: which ones should we repeat?</p></div>
+      <div><h3>The analyst's engagement manager</h3><p>Has to answer that for the client, with the sales data on one side and the costs on the other.</p></div>
+    </div>
+    <div>
+      <blockquote>"Earlier you needed 20 people. Now we are able to do the same level of work with 10 people."</blockquote>
+      <p class="sub">Tiger Analytics' CEO on AI-driven productivity. A review that takes days of hand work doesn't fit that.</p>
+    </div>
+    <footer>Quote: <a href="https://www.thehindubusinessline.com/info-tech/tiger-analytics-eyes-an-ipo-as-company-inches-closer-to-1-billion-revenue/article70587969.ece/amp/">Hindu BusinessLine, 5 Feb 2026</a>. I found no public quote from a brand manager; both people above are my assumption, to check in interviews.</footer>
+  </section>
+
+  <section>
+    <h2>The cost arrives after the next promotion is already booked</h2>
+    <div class="steps">
+      <div><b>1. Plan</b>Brand and retailer agree a discount and a fee.</div>
+      <div><b>2. Run</b>The promotion runs two or three weeks.</div>
+      <div><b>3. Sales report</b>Units are up. It looks like a win.</div>
+      <div class="hurt"><b>4. Book the next</b>The same promotion is repeated.</div>
+      <div class="hurt"><b>5. Books close</b>Finance shows the loss, weeks late.</div>
+    </div>
+    <p style="margin-top:0.4in"><b>The scorecard moves step 5 ahead of step 4.</b></p>
+    <footer>Assumed journey. There is no consumer app to walk through, so this is a diagram and not a set of screens.</footer>
+  </section>
+
+  <section>
+    <h2>Root cause: the extra sales were real, but the brand paid more to get them than they earned</h2>
+    <img class="chart" src="charts/where_money_goes.svg" alt="For the 23 losing promotions: extra units earned $724k; discounts, fees and the weeks after cost $934k; result minus $211k.">
+    <footer>The 23 losing promotions added up. $298k of the discounts went to units that would have sold at full price. Only the first bar shows up in a sales report.</footer>
+  </section>
+
+  <section>
+    <h2>An old cost sheet hides 6 of the 16 losses that came after July</h2>
+    <img class="chart" src="charts/cost_rise.svg" alt="Before the cost rise 7 of 24 lost money. After it, 16 of 24 on the current cost, but only 10 of 24 on January's cost sheet.">
+    <p>Unit costs went up 6% in July. The sales report doesn't carry costs, so nothing in it changes.</p>
+    <footer>Synthetic data. The second half also had a different mix of promotions, which is why 10 lose even at January's cost.</footer>
+  </section>
+
+  <section>
+    <h2>The fix: put margin next to sales, so October's five wins become one win and four losses</h2>
+    <table>
+      <tr><th>October promotion</th><th class="r">Sales report today</th><th class="r">Scorecard</th><th>Result</th></tr>
+      <tr><td>Club store, cereal, 3 for 2</td><td class="r">+166%</td><td class="r">−$6,158</td><td class="red">Lost money</td></tr>
+      <tr><td>Discounter, cereal, 3 for 2</td><td class="r">+136%</td><td class="r">−$4,946</td><td class="red">Lost money</td></tr>
+      <tr><td>Drugstore, snacks, 20% off</td><td class="r">+128%</td><td class="r">−$11,286</td><td class="red">Lost money</td></tr>
+      <tr><td>Club store, juice, display only</td><td class="r">+38%</td><td class="r">+$2,431</td><td class="green">Made money</td></tr>
+      <tr><td>Discounter, juice, display only</td><td class="r">+35%</td><td class="r">−$2,382</td><td class="red">Lost money</td></tr>
+    </table>
+    <footer>Margin against no promotion, in dollars. Synthetic data.</footer>
+  </section>
+
+  <section>
+    <h2>The prototype: open a row and see where the money went</h2>
+    <img class="shot" src="screens/prototype.png" alt="The scorecard screen, filtered to October, with the biggest loss opened.">
+    <footer>Filter by month, retailer or brand. Switch to the sales report to see what the team sees today.</footer>
+  </section>
+
+  <section>
+    <h2>The flag can be trusted: 40 promotions called red or green, none called wrong</h2>
+    <p>The data is synthetic, so the true result of each promotion is known. The SQL never sees it.</p>
+    <table>
+      <tr><th>Test</th><th>What should happen</th><th>Result</th></tr>
+      <tr><td>All 48 promotions against the true result</td><td>No wrong red, no wrong green</td><td>Passed. 8 were marked "too close" and not called</td></tr>
+      <tr><td>Deep discount, sales up 60%</td><td>Red, −$1,300</td><td>Passed</td></tr>
+      <tr><td>Good promotion, then two quiet weeks</td><td>+$1,400 becomes −$600</td><td>Passed</td></tr>
+      <tr><td>Back-to-back promotions</td><td>"Not scored", no guess</td><td>Passed</td></tr>
+    </table>
+    <footer>"Too close" means a 5% error in expected sales would change the answer.</footer>
+  </section>
+
+  <section>
+    <h2>It worked if fewer losing promotions get repeated</h2>
+    <div class="cols">
+      <div><h3>What I'd measure</h3>
+        <ul><li><b>Success:</b> share of losing promotions that are booked again</li>
+        <li><b>Guardrail:</b> the brand's total sales don't fall more than 2%</li>
+        <li><b>Also timed:</b> hours spent preparing each review</li></ul></div>
+      <div><h3>A three-month test</h3>
+        <ul><li><b>Half</b> the brand and retailer pairs, picked at random, use the scorecard; the rest use today's report</li>
+        <li><b>Roll out if</b> repeats of losing promotions are at least a third lower and the guardrail holds</li>
+        <li>With few pairs, the result is a direction, not proof</li></ul></div>
+    </div>
+    <footer>The 2% and one-third limits are my proposal. Hours saved is not claimed: nothing here measures it.</footer>
+  </section>
+
+  <section>
+    <h2>The main trade-off: a sum finance can check, instead of a smarter forecast</h2>
+    <table>
+      <tr><th>Risk</th><th>What I did about it</th></tr>
+      <tr><td>The expected sales figure is an estimate</td><td>"Too close" instead of a forced red or green</td></tr>
+      <tr><td>Shoppers may switch from the brand's other products</td><td>Not counted yet, so some greens may be too kind</td></tr>
+      <tr><td>The team cancels promotions a retailer relationship needs</td><td>The screen shows the cost and leaves the decision to the brand manager</td></tr>
+      <tr><td>It looks backward and can't predict</td><td>Kept simple on purpose. A forecast comes after the team trusts the number</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>What I'd do next: don't repeat a promotion that just lost. 11 of 12 lost again</h2>
+    <div class="cols">
+      <div><ul>
+        <li><b>Stop the repeat.</b> Those 12 repeats cost $104k. The brand manager drops or reprices them.</li>
+        <li><b>Start with drugstores.</b> 10 of 12 lost there. The pricing lead asks for a lower fee or a smaller discount.</li>
+        <li><b>Update costs monthly.</b> Finance sends the cost table before each review.</li></ul></div>
+      <div><ul>
+        <li><b>Then test it on real data.</b> Two tables from one client are enough: weekly sales and unit costs.</li>
+        <li><b>Then count switching</b> between the brand's own products.</li></ul></div>
+    </div>
+    <footer>A repeat is the same retailer and promotion type. Synthetic data, so the pattern shows what the tool can find, not how often it happens.</footer>
+  </section>
 </body>
 </html>
