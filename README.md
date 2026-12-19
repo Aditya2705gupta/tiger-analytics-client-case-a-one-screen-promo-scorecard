@@ -88,10 +88,17 @@ error in expected sales.
 
 ## Walkthrough
 
-1. The screen opens on October, with the biggest loss open: 4 of 5 promotions lost money.
-2. Choose **Sales report**. The same five promotions all raised sales.
-3. Go back to **Margin scorecard** and open a row. Each bar is one piece of the sum, with its source table.
-4. Untick **Count the two weeks after** to see the result on the day a promotion ends.
+The page opens on a Today and Fix flowchart, then the **Customer view**: the brand manager's October review in a
+plain tool with Tiger Analytics' name in the bar. **Guide me** walks through every step below.
+
+1. With the scorecard, 4 of 5 October promotions lost money, −$24,772. Tap **Open the biggest loss**: the drugstore
+   snacks promotion lost −$11,286. Each bar is one piece of the sum, with its source table.
+2. Tap **Don't book it again**. The loss is caught before the repeat.
+3. Choose **Today's report** to compare: all five raised sales. Tap **Book the top seller again** (club store cereal,
+   +166%), then **Finance closes the books**: it lost −$6,158, and the repeat is already booked.
+4. Flip the switch to the **Tiger Analytics team view**: 23 of 48 promotions lost money, −$211k, all 23 with higher
+   sales, and drugstores lost 10 of 12. Untick **Count the two weeks after** or pick a retailer and every number
+   recomputes. **Check the numbers** links each figure to its SQL lines and CSV files.
 
 ## Tested with
 
@@ -119,7 +126,9 @@ always did. Nobody needs a scorecard for that, so the rates were softened. The 4
 - **Synthetic data.** The idea allowed a public extract, but the build has no web access, and public sales data has no costs.
 - **An HTML screen, plus a Tableau spec.** The live link works without a Tableau account. [tableau/dashboard_spec.md](tableau/dashboard_spec.md) rebuilds it there.
 - **Two claims left out** because the research doesn't support them: that Tiger staffs dedicated pricing roles, and that clients use separate spreadsheets.
-- **The intro dialog opens on the live site only**, so it doesn't cover the test screenshots.
+- **The intro dialog and guide skip automated browsers**, so they don't cover the test screenshots.
+- **No consumer app, so the "customer" is the client's brand manager** in a plain, neutral tool with the firm's name
+  in the bar (no logo file). The team view is the analytics team's year-wide numbers.
 
 ## Limitations
 

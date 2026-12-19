@@ -21,6 +21,6 @@
     "problem": "A sales report shows which promotions sold more. It can't show which ones lost money.",
     "evidence": "Tiger Analytics' published case results are in margin: $17M of incremental margin for a US grocery retailer.",
     "solution": "It puts margin next to sales for every promotion and shows where the money went.",
-    "tryFirst": "Switch between Sales report and Margin scorecard, then open a row."
+    "tryFirst": "Tap 'Open the biggest loss', then choose 'Today's report' to see the same review without costs."
   }
 }

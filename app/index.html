@@ -1,74 +1,210 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Promotion scorecard</title>
+  <title>Promotion scorecard: which promotions lost money</title>
   <style>
-    :root { --page: #f0f2f5; --panel: #fff; --text: #1c1e21; --text-2: #5c5f64; --line: #e4e6eb; --blue: #0866ff;
-            --red: #b3261e; --red-bg: #fdecea; --amber: #7a5200; --amber-bg: #fff3d6; --green: #1a6e34; --green-bg: #e6f4ea; }
+    :root {
+      --page: #f3f4f7; --panel: #fff; --text: #1b2330; --text-2: #5c6575; --line: #e1e4ea;
+      --accent: #0b5fd6; --accent-ink: #fff; --accent-bg: #e7effc; --accent-text: #0a4fb3;
+      --green: #1a6e34; --green-bg: #e6f4ea; --amber: #7a5200; --amber-bg: #fff3d6; --red: #b3261e; --red-bg: #fdecea;
+      --slate: #2c3440; --slate-bg: #eceff3; --panel-line: #d5dbe3; --track: #e6e8ec; --bar: #8a919c;
+      --howto-bg: #fff8e6; --howto-line: #f0d28a; --track-off: #c3cad3; --frame: #1b1d22;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --page: #111318; --panel: #1b1e24; --text: #e8e9ec; --text-2: #a6abb5; --line: #32363e;
+      --accent: #5b93f5; --accent-ink: #0b1220; --accent-bg: #1a2742; --accent-text: #a9c6ff;
+      --green: #5cc985; --green-bg: #17301f; --amber: #e8bd6a; --amber-bg: #2f2711; --red: #ff8a80; --red-bg: #3a1c1c;
+      --slate: #0a0c10; --slate-bg: #16191e; --panel-line: #2b2f37; --track: #2a2e36; --bar: #7d8592;
+      --howto-bg: #2f2711; --howto-line: #6b5520; --track-off: #3a3e46; --frame: #000;
+    }
     * { box-sizing: border-box; }
-    body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: var(--text); background: var(--page); }
-    header, main, footer { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
-    header { display: flex; align-items: center; gap: 12px; padding-top: 24px; }
-    h1 { font-size: 22px; margin: 0; flex: 1; }
-    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin: 16px 0; min-height: 520px; }
-    .btn { border: 0; border-radius: 6px; padding: 8px 12px; font: 600 14px system-ui, sans-serif; color: var(--text); background: var(--line); cursor: pointer; }
-    .btn-blue { background: var(--blue); color: #fff; }
-    footer { color: var(--text-2); font-size: 13px; padding-bottom: 32px; }
-    dialog { border: 0; border-radius: 10px; padding: 24px; width: min(440px, calc(100vw - 32px)); max-width: none; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
-    dialog dt { font-weight: 600; margin-top: 10px; } dialog dd { margin: 2px 0 0; color: var(--text-2); }
-    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    body { font: 15px/1.45 "Segoe UI", "Helvetica Neue", Arial, sans-serif; margin: 0; color: var(--text); background: var(--page); }
+    header, main, footer, .story, .switchbar, .live { max-width: 1180px; margin-left: auto; margin-right: auto; padding: 0 20px; }
+    header { display: flex; align-items: center; gap: 14px; padding-top: 22px; }
+    h1 { font-size: 21px; margin: 0; flex: 1; }
+    h2 { font-size: 16px; margin: 0 0 10px; }
+    main { margin-top: 10px; }
+    .btn { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font: 600 14px/1.2 inherit; font-family: inherit; background: var(--panel); color: var(--text); cursor: pointer; }
+    .btn:disabled { cursor: default; opacity: .6; }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    footer { color: var(--text-2); font-size: 13px; padding-top: 20px; padding-bottom: 32px; }
+    .muted { color: var(--text-2); font-size: 13px; }
 
-    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
-    .controls label { font-size: 13px; color: var(--text-2); }
-    select { display: block; margin-top: 4px; font: inherit; color: var(--text); padding: 7px 8px; border: 1px solid #c4c8cf; border-radius: 6px; background: #fff; }
-    .seg { display: flex; border: 0; margin: 0 0 0 auto; padding: 0; min-width: 0; }
-    .seg label { position: relative; padding: 8px 14px; border: 1px solid #c4c8cf; font-size: 14px; color: var(--text); cursor: pointer; white-space: nowrap; }
-    .seg label:first-of-type { border-radius: 6px 0 0 6px; border-right: 0; } .seg label:last-of-type { border-radius: 0 6px 6px 0; }
-    .seg input { position: absolute; opacity: 0; } .seg label:has(:checked) { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
-    .seg label:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
-    .summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 24px 0 8px; }
-    .summary strong { font-size: 28px; line-height: 1.2; } .summary .loss { font-size: 18px; color: var(--red); }
+    /* flowchart */
+    .story { margin-top: 14px; }
+    .story-in { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .flow-row { display: flex; align-items: center; gap: 12px; }
+    .flow-label { flex: none; width: 52px; font-size: 13px; font-weight: 700; color: var(--red); }
+    .flow-label.fix { color: var(--green); }
+    .flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; }
+    .flow li { position: relative; font-size: 13px; padding: 5px 10px; border-radius: 999px; background: var(--slate-bg); white-space: nowrap; }
+    .flow li + li { margin-left: 22px; }
+    .flow li + li::before { content: ""; position: absolute; left: -16px; top: 50%; width: 10px; border-top: 1.5px solid var(--text-2); }
+    .flow li + li::after { content: ""; position: absolute; left: -9px; top: calc(50% - 3px); border: 3.5px solid transparent; border-left: 4px solid var(--text-2); }
+    .flow .bad { background: var(--red-bg); color: var(--red); }
+    .flow .new { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .flow .good { background: var(--green-bg); color: var(--green); font-weight: 600; }
+    .flow-note { margin: 0; font-size: 13px; color: var(--text-2); }
+    @media (max-width: 600px) { .flow-row { flex-direction: column; align-items: flex-start; gap: 4px; } .flow li { white-space: normal; } }
+
+    /* switches */
+    .switchbar { margin-top: 18px; }
+    .viewswitch { display: inline-flex; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; }
+    .viewswitch .side { font-weight: 700; font-size: 15px; color: var(--text-2); cursor: pointer; user-select: none; }
+    .viewswitch .side.on { color: var(--text); }
+    .switch { position: relative; width: 56px; height: 30px; flex: none; border: 0; border-radius: 999px; background: var(--accent); cursor: pointer; padding: 0; }
+    .switch[aria-checked="true"] { background: var(--slate); box-shadow: inset 0 0 0 1px var(--track-off); }
+    .switch .knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+    .switch[aria-checked="true"] .knob { transform: translateX(26px); }
+    .theme { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-2); }
+    .theme .switch { width: 44px; height: 24px; background: var(--track-off); }
+    .theme .switch .knob { width: 18px; height: 18px; }
+    .theme .switch[aria-checked="true"] { background: var(--accent); box-shadow: none; }
+    .theme .switch[aria-checked="true"] .knob { transform: translateX(20px); }
+    @media (prefers-reduced-motion: no-preference) { .switch, .switch .knob { transition: all .2s; } }
+    .live { margin-top: 14px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+    .live b { white-space: nowrap; color: var(--green); }
+    .live-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #1fa34a; }
+    @media (prefers-reduced-motion: no-preference) { .live-dot { animation: live 1.6s ease-out infinite; } }
+    @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(31,163,74,.5); } 100% { box-shadow: 0 0 0 8px rgba(31,163,74,0); } }
+
+    /* the two sides */
+    .side-tag { display: inline-block; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 3px 10px; margin-bottom: 8px; }
+    .cust .side-tag { background: var(--accent-bg); color: var(--accent-text); }
+    .team .side-tag { background: var(--line); color: var(--text); }
+    .cust { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+    .cust:not([hidden]) { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .team { background: var(--slate-bg); border-radius: 14px; padding: 16px; }
+    .howto { background: var(--howto-bg); border: 1px solid var(--howto-line); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin: 12px 0; }
+    .howto b { display: block; margin-bottom: 2px; }
+
+    /* segmented control */
+    .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .seg input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg label { padding: 7px 12px; cursor: pointer; font-size: 14px; border-left: 1px solid var(--line); }
+    .seg label:first-of-type { border-left: 0; }
+    .seg input:checked + label { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+    /* review steps */
+    .clock { list-style: none; margin: 14px 0 0; padding: 0; }
+    .clock li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--text-2); }
+    .clock li b { font-weight: 600; }
+    .clock li.past { color: var(--text); }
+    .clock li.now { color: var(--text); background: var(--accent-bg); margin: 0 -8px; padding: 8px; border-radius: 6px; border-top-color: transparent; }
+    .clock li.now b { color: var(--accent-text); }
+    .next-row { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+    @media (prefers-reduced-motion: no-preference) { .pulse { animation: nudge 1.6s ease-in-out infinite; } }
+    @keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(11,95,214,.5); } 50% { box-shadow: 0 0 0 6px rgba(11,95,214,0); } }
+
+    /* the client's tool: a plain light web app in both themes, so the page variables are reset inside it */
+    .appwin { --panel: #fff; --text: #1c1e21; --text-2: #5c5f64; --line: #e4e6eb; --soft: #f5f6f8; --edge: #c4c8cf;
+              --red: #b3261e; --red-bg: #fdecea; --amber: #7a5200; --amber-bg: #fff3d6; --green: #1a6e34; --green-bg: #e6f4ea;
+              --accent: #0b5fd6; --accent-ink: #fff;
+              border: 8px solid var(--frame); border-radius: 14px; overflow: hidden; background: var(--panel); color: var(--text); min-width: 0; }
+    .appbar { display: flex; align-items: baseline; gap: 12px; padding: 12px 16px; background: #24292f; color: #fff; }
+    .appbar .wordmark { font-weight: 700; font-size: 15px; }
+    .appbar span:last-child { font-size: 13px; opacity: .8; }
+    .appbody { padding: 16px; min-height: 560px; }
+    .tcontrols { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+    .tcontrols label { font-size: 13px; color: var(--text-2); }
+    .appwin select { display: block; margin-top: 4px; font: inherit; color: var(--text); padding: 6px 8px; border: 1px solid var(--edge); border-radius: 6px; background: #fff; }
+    .banner { margin: 14px 0 0; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+    .banner:empty { display: none; }
+    .banner.b-good { background: var(--green-bg); color: var(--green); }
+    .banner.b-bad { background: var(--red-bg); color: var(--red); }
+    .banner.b-info { background: var(--soft); color: var(--text); }
+    .summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 16px 0 8px; min-height: 34px; }
+    .summary strong { font-size: 24px; line-height: 1.2; } .summary .loss { font-size: 17px; color: var(--red); }
     .meter { display: flex; gap: 2px; height: 10px; } .meter i { border-radius: 2px; }
-    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 13px; color: var(--text-2); margin: 8px 0 16px; }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 13px; color: var(--text-2); margin: 8px 0 12px; }
     .legend b { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
     .legend label { margin-left: auto; color: var(--text); font-size: 14px; }
     .hide { visibility: hidden; }
-
-    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-    th { text-align: right; font-size: 13px; font-weight: 600; color: var(--text-2); padding: 8px; border-bottom: 1px solid var(--line); }
-    td { text-align: right; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-    th:first-child, td:first-child { text-align: left; } td:not(:first-child) { white-space: nowrap; }
-    tr.row { cursor: pointer; } tr.row:hover { background: #f7f8fa; }
+    .appwin table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .appwin th { text-align: right; font-size: 13px; font-weight: 600; color: var(--text-2); padding: 8px; border-bottom: 1px solid var(--line); }
+    .appwin td { text-align: right; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    .appwin th:first-child, .appwin td:first-child { text-align: left; } .appwin td:not(:first-child) { white-space: nowrap; }
+    tr.prow { cursor: pointer; } tr.prow:hover { background: var(--soft); }
     .open { font: inherit; text-align: left; background: none; border: 0; padding: 0; color: var(--text); cursor: pointer; }
     .open b { display: block; } .open span { color: var(--text-2); font-size: 13px; }
     .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 13px; font-weight: 600; white-space: nowrap; }
     .lost { color: var(--red); background: var(--red-bg); } .close { color: var(--amber); background: var(--amber-bg); }
     .made { color: var(--green); background: var(--green-bg); } .none { color: var(--text-2); background: var(--line); }
-    td.detail { background: #f7f8fa; padding: 16px; text-align: left; }
-    .detail h2 { font-size: 15px; margin: 0 0 8px; } .detail h2 + table { margin-bottom: 4px; }
-    .bridge { display: grid; grid-template-columns: minmax(150px, 290px) 1fr 84px; gap: 6px 12px; align-items: center; margin-bottom: 20px; }
+    td.detail { background: var(--soft); padding: 16px; text-align: left; }
+    .detail h3 { font-size: 15px; margin: 0 0 8px; } .detail h3 + table { margin-bottom: 4px; }
+    .bridge { display: grid; grid-template-columns: minmax(150px, 280px) 1fr 84px; gap: 6px 12px; align-items: center; margin-bottom: 20px; }
     .bridge .src { display: block; color: var(--text-2); font-size: 12px; } .bridge .num { text-align: right; }
-    .bridge .total { font-weight: 700; border-top: 1px solid #c4c8cf; padding-top: 6px; align-self: stretch; }
-    .track { position: relative; height: 14px; } .track i { position: absolute; top: 0; bottom: 0; border-radius: 2px; background: #8a8f98; }
+    .bridge .total { font-weight: 700; border-top: 1px solid var(--edge); padding-top: 6px; align-self: stretch; }
+    .btrack { position: relative; height: 14px; } .btrack i { position: absolute; top: 0; bottom: 0; border-radius: 2px; background: #8a8f98; }
     .detail table td, .detail table th { padding: 6px 8px; font-size: 14px; }
     .narrow { display: none; }
     .empty { padding: 40px 0; text-align: center; color: var(--text-2); }
-    @media (max-width: 720px) {
-      .panel { padding: 16px; } .controls label { flex: 1 1 130px; } select { width: 100%; }
-      .seg { margin: 0; width: 100%; } .seg label { flex: 1; text-align: center; padding: 8px 4px; }
-      .legend label { margin-left: 0; width: 100%; padding-top: 4px; }
-      .wide { display: none; } .narrow { display: block; margin-top: 4px; }.bridge { grid-template-columns: 1fr 76px; } .bridge .track, .bridge .bar { display: none; }
-      td, th { padding: 10px 4px; } td.detail { padding: 12px 8px; } .detail table td, .detail table th { padding: 6px 2px; }    }
+    .appwin :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     @media (prefers-reduced-motion: no-preference) { .meter i { transition: flex-grow .2s; } }
+
+    /* team view */
+    .team .panel { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 10px; overflow: hidden; }
+    .team .panel + .panel { margin-top: 16px; }
+    .panel-bar { background: var(--slate); color: #fff; padding: 10px 18px; font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; }
+    .panel-bar span { font-weight: 400; opacity: .75; }
+    .panel-body { padding: 18px; }
+    .src-note { margin: 0 0 14px; padding: 8px 10px; background: var(--amber-bg); color: var(--amber); border-radius: 6px; font-size: 13px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: end; margin-bottom: 16px; }
+    .lbl { font-weight: 600; font-size: 14px; margin-bottom: 6px; display: block; }
+    .team select { font: inherit; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+    .check { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; padding: 6px 0; }
+    .check input { accent-color: var(--accent); width: 16px; height: 16px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .stat { padding: 12px 10px 12px 0; min-width: 0; }
+    .stat + .stat { padding-left: 10px; border-left: 1px solid var(--line); }
+    .stat b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+    .stat span { font-size: 12.5px; color: var(--text-2); }
+    .stat.hl b { color: var(--red); }
+    .compare { display: grid; gap: 8px; margin: 16px 0 4px; font-size: 14px; }
+    .crow { display: grid; grid-template-columns: 210px 1fr 90px; gap: 10px; align-items: center; }
+    .track { height: 12px; background: var(--track); border-radius: 6px; overflow: hidden; }
+    .fill { height: 100%; background: var(--red); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .verify p { margin: 0 0 8px; font-size: 14px; color: var(--text-2); }
+    .verify ul { margin: 0; padding-left: 18px; font-size: 14px; }
+    .verify li { margin-bottom: 4px; }
+    .verify a { color: var(--accent-text); font-weight: 600; }
+    dialog { background: var(--panel); color: var(--text); border: 0; border-radius: 10px; padding: 24px; width: min(440px, calc(100vw - 32px)); max-width: none; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+    dialog dt { font-weight: 600; margin-top: 10px; } dialog dd { margin: 2px 0 0; color: var(--text-2); }
+
+    @media (max-width: 900px) {
+      .cust:not([hidden]) { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 0; }
+      .stat, .stat + .stat { padding: 10px 8px; border-left: 0; border-top: 1px solid var(--line); }
+    }
+    @media (max-width: 720px) {
+      .cust, .team { padding: 12px; }
+      .appwin { border-width: 4px; }
+      .appbody { padding: 12px 10px; }
+      .tcontrols label { flex: 1 1 120px; } .appwin select { width: 100%; }
+      .legend label { margin-left: 0; width: 100%; padding-top: 4px; }
+      .wide { display: none; } .narrow { display: block; margin-top: 4px; }
+      .bridge { grid-template-columns: 1fr 76px; } .bridge .btrack, .bridge .bar { display: none; }
+      .appwin td, .appwin th { padding: 9px 4px; } td.detail { padding: 12px 8px; } .detail table td, .detail table th { padding: 6px 2px; }
+    }
+    @media (max-width: 600px) { header { flex-wrap: wrap; } header h1 { flex-basis: 100%; } .theme { margin-right: auto; } }
+    @media (max-width: 480px) {
+      .crow { grid-template-columns: 1fr 80px; }
+      .crow .track { grid-column: 1 / -1; grid-row: 2; }
+      .viewswitch { gap: 8px; padding: 8px 12px; }
+      .viewswitch .side { font-size: 14px; }
+    }
   </style>
   <script>
-    // Usage goes to PostHog on the live site only (*.vercel.app).
+    // Live site only (*.vercel.app): usage goes to PostHog. Locally and in ./check.sh nothing is tracked.
     const live = location.hostname.endsWith(".vercel.app");
     window.loadData = () => fetch("data.json").then((r) => r.json());
-    // track("step_done", {step: "..."}): events are screen_viewed, step_done and feature_used.
     window.track = () => {};
     if (live && "phc_tyJh4sL4Merm9C9ewi76XCGo4HarQcCXthbJfKyQY4tc".startsWith("phc_")) {
       const s = document.createElement("script");
@@ -81,48 +217,132 @@
       };
       document.head.append(s);
     }
+    // Theme before first paint, so the page does not flash: dark unless the visitor chose light.
+    document.documentElement.dataset.theme = localStorage.getItem("theme") === "light" ? "light" : "dark";
   </script>
   <script src="score.js"></script>
 </head>
 <body>
   <header>
-    <h1>Promotion scorecard</h1>
+    <h1>Which promotions lost money</h1>
+    <span class="theme">Dark theme <button class="switch" id="themetoggle" role="switch" aria-checked="true" aria-label="Dark theme"><span class="knob"></span></button></span>
+    <button class="btn btn-accent" id="g-start">Guide me</button>
     <button class="btn" id="about">About</button>
   </header>
-  <main>
-    <section class="panel" id="app">
-      <div class="controls">
-        <label>Month<select id="month"></select></label>
-        <label>Retailer<select id="retailer"></select></label>
-        <label>Brand<select id="brand"></select></label>
-        <fieldset class="seg" aria-label="View">
-          <label><input type="radio" name="view" value="sales">Sales report</label>
-          <label><input type="radio" name="view" value="margin" checked>Margin scorecard</label>
-        </fieldset>
+
+  <section class="story" aria-label="The problem and the fix">
+    <div class="story-in">
+      <div class="flow-row">
+        <span class="flow-label">Today</span>
+        <ol class="flow">
+          <li>Promotion runs</li><li>Sales report: units up</li><li class="bad">Booked again</li><li class="bad">Finance closes the books</li><li class="bad">Loss found after the repeat</li>
+        </ol>
       </div>
-      <div class="summary" id="summary" aria-live="polite"></div>
-      <div class="meter" id="meter"></div>
-      <div class="legend"><span id="legend"></span>
-        <label id="afterLabel"><input type="checkbox" id="after" checked> Count the two weeks after</label></div>
-      <table><thead id="head"></thead><tbody id="rows"></tbody></table>
+      <div class="flow-row">
+        <span class="flow-label fix">Fix</span>
+        <ol class="flow">
+          <li>Promotion runs</li><li class="new">Scorecard: margin next to sales</li><li>Losing promotion dropped or repriced</li><li class="good">Only promotions that made money repeat</li>
+        </ol>
+      </div>
+      <p class="flow-note">In the synthetic data, 23 of 48 promotions lost money, and every one of the 23 had raised sales.</p>
+    </div>
+  </section>
+
+  <div class="switchbar">
+    <div class="viewswitch">
+      <span class="side side-c on" data-view="cust">Customer view</span>
+      <button class="switch" id="viewtoggle" role="switch" aria-checked="false" aria-label="Show the Tiger Analytics team view"><span class="knob"></span></button>
+      <span class="side side-t" data-view="team">Tiger Analytics team view</span>
+    </div>
+  </div>
+  <p class="live"><span class="live-dot" aria-hidden="true"></span><b>Live prototype</b> <span id="live-hint">Step through the brand manager's monthly review.</span></p>
+
+  <main>
+    <section class="cust" id="cust" aria-labelledby="cust-title">
+      <div>
+        <span class="side-tag">Customer view</span>
+        <h2 id="cust-title">The brand manager's monthly promotion review</h2>
+        <div class="seg" role="radiogroup" aria-label="What the review shows">
+          <input type="radio" name="mode" id="m-today" value="today"><label for="m-today">Today's report</label>
+          <input type="radio" name="mode" id="m-new" value="new" checked><label for="m-new">With the scorecard</label>
+        </div>
+        <div class="howto" id="howto" aria-live="polite"></div>
+        <ol class="clock" id="clock"></ol>
+        <div class="next-row">
+          <button class="btn btn-accent pulse" id="next">Open the biggest loss</button>
+          <button class="btn" id="restart">Start over</button>
+        </div>
+      </div>
+
+      <div class="appwin">
+        <div class="appbar"><span class="wordmark">Tiger Analytics</span><span>Promotion scorecard</span></div>
+        <div class="appbody">
+          <div class="tcontrols">
+            <label>Month<select id="month"></select></label>
+            <label>Retailer<select id="retailer"></select></label>
+            <label>Brand<select id="brand"></select></label>
+          </div>
+          <p class="banner" id="banner" aria-live="polite"></p>
+          <div class="summary" id="summary" aria-live="polite"></div>
+          <div class="meter" id="meter"></div>
+          <div class="legend"><span id="legend"></span>
+            <label id="afterLabel"><input type="checkbox" id="after" checked> Count the two weeks after</label></div>
+          <table><thead id="head"></thead><tbody id="rows"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section class="team" id="team" aria-labelledby="team-title" hidden>
+      <span class="side-tag">Tiger Analytics team view</span>
+      <div class="panel">
+        <div class="panel-bar">Promotion results across the year <span>internal</span></div>
+        <div class="panel-body">
+          <h2 id="team-title">How many promotions lost money, and where</h2>
+          <p class="src-note" id="src-note">Synthetic, not client data.</p>
+          <div class="controls">
+            <div>
+              <label class="lbl" for="t-retailer">Retailer</label>
+              <select id="t-retailer"><option value="">All retailers</option></select>
+            </div>
+            <label class="check" id="t-after-label"><input type="checkbox" id="t-after" checked> Count the two weeks after</label>
+          </div>
+          <div class="stats" id="stats"></div>
+          <div class="compare" id="compare"></div>
+          <p class="muted">Lost money means the margin stays below zero even with a 5% error in expected sales.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-bar">Check the numbers <span>source</span></div>
+        <div class="panel-body verify">
+          <p>The sample promotions are in the CSV files; these SQL queries count them.</p>
+          <ul>
+            <li><a href="https://github.com/Aditya2705gupta/tiger-analytics-client-case-a-one-screen-promo-scorecard/blob/main/sql/queries.sql#L4-L6" target="_blank" rel="noopener">Scorecard SQL</a> (one row per promotion, the screen)</li>
+            <li><a href="https://github.com/Aditya2705gupta/tiger-analytics-client-case-a-one-screen-promo-scorecard/blob/main/sql/queries.sql#L14-L25" target="_blank" rel="noopener">Headline SQL</a> (how many lost money, and how many of those raised sales)</li>
+            <li><a href="https://github.com/Aditya2705gupta/tiger-analytics-client-case-a-one-screen-promo-scorecard/blob/main/sql/queries.sql#L61-L68" target="_blank" rel="noopener">By retailer SQL</a> (where promotions lose)</li>
+            <li><a href="https://github.com/Aditya2705gupta/tiger-analytics-client-case-a-one-screen-promo-scorecard/blob/main/sql/views.sql" target="_blank" rel="noopener">The margin calculation</a> (sql/views.sql)</li>
+            <li><a href="https://github.com/Aditya2705gupta/tiger-analytics-client-case-a-one-screen-promo-scorecard/blob/main/data/promotions.csv" target="_blank" rel="noopener">data/promotions.csv</a> (discounts and fees), <a href="https://github.com/Aditya2705gupta/tiger-analytics-client-case-a-one-screen-promo-scorecard/blob/main/data/sales_weekly.csv" target="_blank" rel="noopener">data/sales_weekly.csv</a> (weekly units) and <a href="https://github.com/Aditya2705gupta/tiger-analytics-client-case-a-one-screen-promo-scorecard/blob/main/data/sku_costs.csv" target="_blank" rel="noopener">data/sku_costs.csv</a> (unit costs)</li>
+          </ul>
+        </div>
+      </div>
     </section>
   </main>
-  <footer>Independent prototype built for Tiger Analytics by Aditya Gupta. Not affiliated with Tiger Analytics. Synthetic data.</footer>
+  <footer>Independent prototype by Aditya Gupta. Not affiliated with Tiger Analytics. The name is used only to illustrate the idea; the screens are mock-ups. Synthetic data.</footer>
 
   <dialog id="intro" aria-labelledby="intro-title">
-    <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">Promotion scorecard</h2>
+    <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">Which promotions lost money</h2>
     <dl id="intro-body"></dl>
-    <form method="dialog" style="margin-top:16px"><button class="btn btn-blue">Try it</button></form>
+    <form method="dialog" style="margin-top:16px"><button class="btn btn-accent">Try it</button></form>
   </dialog>
   <script>
     // Intro dialog from project.json (copied next to this page by check.sh); shown once per browser.
     const intro = document.getElementById("intro");
     fetch("project.json").then((r) => r.json()).then(({ intro: i }) => {
       const rows = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
-      document.getElementById("intro-body").innerHTML = rows.map(([k]) => `<dt>${k}</dt><dd></dd>`).join("");
+      document.getElementById("intro-body").innerHTML = rows.map(() => "<dt></dt><dd></dd>").join("");
+      document.querySelectorAll("#intro-body dt").forEach((dt, n) => (dt.textContent = rows[n][0]));
       document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = rows[n][1]));
-      // not on localhost: it would cover check.sh's screenshots
-      if (live && !localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
+      if (!navigator.webdriver && !localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
     }).catch(() => {});
     document.getElementById("about").onclick = () => intro.showModal();
 
@@ -130,11 +350,21 @@
     const FLAGS = { "Lost money": ["lost", "--red"], "Too close": ["close", "#c98a00"], "Made money": ["made", "--green"], "Not scored": ["none", "#8a8f98"] };
     const color = (f) => (FLAGS[f][1].startsWith("--") ? `var(${FLAGS[f][1]})` : FLAGS[f][1]);
     const usd = (n) => (n < 0 ? "−" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("en-US");
+    const usdk = (n) => (n < 0 ? "−" : "") + "$" + Math.round(Math.abs(n) / 1000) + "k";
     const num = (n) => Math.round(n).toLocaleString("en-US");
     const pct = (n) => (n === null ? "" : (n >= 0 ? "+" : "−") + Math.abs(Math.round(n * 100)) + "%");
     const day = (iso) => new Date(iso + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
     const monthName = (m) => new Date(m + "-01T00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" });
-    let promos = [], skus = [], open = location.hash.slice(1);
+    const promoName = (p) => `${p.retailer}, ${p.brand.toLowerCase()}, ${p.mechanic}`;
+    let promos = [], skus = [], open = "", shown = [];
+
+    // ---- Customer view: the monthly review, one step at a time. ----
+    let mode = "new", t = 0, pick = null;
+    const STEPS = {
+      new: [["Review", "Margin sits next to sales for every promotion"], ["Look closer", "Biggest loss opened: where the money went"], ["Plan", "The losing promotion is not booked again"]],
+      today: [["Review", "Sales report: units up, costs not shown"], ["Plan", "The top seller is booked again"], ["Books close", "Finance closes the books and the loss shows up"]],
+    };
+    const NEXT = { new: ["Open the biggest loss", "Don't book it again"], today: ["Book the top seller again", "Finance closes the books"] };
 
     const options = (id, all, values, name = (v) => v) =>
       ($(id).innerHTML = `<option value="">${all}</option>` + values.map((v) => `<option value="${v}">${name(v)}</option>`).join(""));
@@ -152,7 +382,7 @@
       let at = 0;
       const steps = parts.map(([, , v]) => { const from = at; at += v; return [Math.min(from, at), Math.max(from, at)]; });
       const lo = Math.min(0, ...steps.map((s) => s[0])), span = Math.max(0, ...steps.map((s) => s[1])) - lo;
-      const bar = ([a, b], c) => `<div class="track" aria-hidden="true"><i style="left:${((a - lo) / span) * 100}%;width:${((b - a) / span) * 100}%;${c}"></i></div>`;
+      const bar = ([a, b], c) => `<div class="btrack" aria-hidden="true"><i style="left:${((a - lo) / span) * 100}%;width:${((b - a) / span) * 100}%;${c}"></i></div>`;
       const bridge = parts.map(([k, src, v], i) => `<div>${k}<span class="src">${src}</span></div>${bar(steps[i], "")}<div class="num">${usd(v)}</div>`).join("") +
         `<div class="total">Margin against no promotion</div><div class="total bar">${bar([Math.min(0, at), Math.max(0, at)], `background:${color(p.now.flag)}`)}</div><div class="num total">${usd(at)}</div>`;
       const lines = skus.filter((s) => s.promo_id === p.promo_id).map((s) => {
@@ -161,17 +391,18 @@
         return `<tr><td>${s.sku_name}</td><td>${num(s.base_units)}</td><td>${num(s.promo_units)}</td><td class="wide">$${s.net_price.toFixed(2)}</td><td class="wide">$${s.unit_cost.toFixed(2)}</td><td>${usd(net)}</td></tr>`;
       }).join("");
       const needed = p.now.needed === null ? "Each extra unit sold at a loss, so no sales lift breaks even." : `Needed a ${pct(p.now.needed)} sales lift to break even. Got ${pct(p.uplift)}.`;
-      return `<h2>${needed}</h2><div class="bridge">${bridge}</div>
-        <h2>SKUs, before the retailer fee</h2>
+      return `<h3>${needed}</h3><div class="bridge">${bridge}</div>
+        <h3>SKUs, before the retailer fee</h3>
         <table><thead><tr><th>SKU</th><th>Expected units</th><th>Sold</th><th class="wide">Price</th><th class="wide">Unit cost</th><th>Margin</th></tr></thead><tbody>${lines}</tbody></table>`;
     }
 
     function draw() {
-      const margin = document.querySelector("[name=view]:checked").value === "margin";
+      const margin = mode === "new";
       const rows = promos.filter((p) => (!$("month").value || p.start_week.startsWith($("month").value)) &&
         (!$("retailer").value || p.retailer === $("retailer").value) && (!$("brand").value || p.brand === $("brand").value));
       rows.forEach((p) => (p.now = score(p, $("after").checked)));
       rows.sort((a, b) => (margin ? a.now.net - b.now.net : b.uplift - a.uplift));
+      shown = rows;
       const count = (f) => rows.filter((p) => p.now.flag === f).length;
       const lost = rows.filter((p) => p.now.flag === "Lost money");
       const up = rows.filter((p) => p.uplift > 0).length;
@@ -179,32 +410,113 @@
       $("summary").innerHTML = !n ? "" : margin
         ? `<strong>${lost.length} of ${n} ${noun} lost money</strong>${lost.length ? `<span class="loss">${usd(lost.reduce((s, p) => s + p.now.net, 0))} margin</span>` : ""}`
         : `<strong>${up} of ${n} ${noun} raised sales</strong>`;
-      const shown = Object.keys(FLAGS).filter(count);
-      $("meter").innerHTML = margin ? shown.map((f) => `<i style="flex:${count(f)} 0 0;background:${color(f)}"></i>`).join("") : n ? `<i style="flex:1;background:#8a8f98"></i>` : "";
-      $("legend").innerHTML = margin ? shown.map((f) => `<span style="margin-right:16px"><b style="background:${color(f)}"></b>${f} ${count(f)}</span>`).join("") : "Units sold against the weeks before";
+      const flags = Object.keys(FLAGS).filter(count);
+      $("meter").innerHTML = margin ? flags.map((f) => `<i style="flex:${count(f)} 0 0;background:${color(f)}"></i>`).join("") : n ? `<i style="flex:1;background:#8a8f98"></i>` : "";
+      $("legend").innerHTML = margin ? flags.map((f) => `<span style="margin-right:16px"><b style="background:${color(f)}"></b>${f} ${count(f)}</span>`).join("") : "Units sold against the weeks before";
       $("afterLabel").classList.toggle("hide", !margin);
       $("head").innerHTML = n ? `<tr><th>Promotion</th><th class="wide">Units</th><th>Sales lift</th><th class="wide">Revenue</th>` +
         (margin ? `<th class="wide">Cost</th><th>Margin against no promotion</th><th class="wide">Result</th>` : "") + "</tr>" : "";
       $("rows").innerHTML = rows.map((p) => {
         const badge = `<span class="badge ${FLAGS[p.now.flag][0]}">${p.now.flag}</span>`, isOpen = margin && open === p.promo_id;
         const name = `<b>${p.retailer}, ${p.brand.toLowerCase()}</b><span>${p.mechanic}, ${p.weeks} weeks from ${day(p.start_week)}</span>`;
-        return `<tr class="${margin ? "row" : ""}" data-id="${p.promo_id}"><td>${margin ? `<button class="open" aria-expanded="${isOpen}">${name}</button>` : `<div class="open" style="cursor:default">${name}</div>`}</td>
+        return `<tr class="${margin ? "prow" : ""}" data-id="${p.promo_id}"><td>${margin ? `<button class="open" aria-expanded="${isOpen}">${name}</button>` : `<div class="open" style="cursor:default">${name}</div>`}</td>
           <td class="wide">${num(p.units)}</td><td>${pct(p.uplift)}</td><td class="wide">${usd(p.revenue)}</td>` +
           (margin ? `<td class="wide">${usd(p.product_cost + p.fixed_fee)}</td><td>${p.now.net === null ? "" : usd(p.now.net)}<span class="narrow">${badge}</span></td><td class="wide">${badge}</td>` : "") + "</tr>" +
           (isOpen ? `<tr><td class="detail" colspan="7">${detail(p)}</td></tr>` : "");
-      }).join("") || `<tr><td class="empty" colspan="7" style="text-align:center">No promotions match. Choose another month, retailer or brand.</td></tr>`;
+      }).join("") || `<tr><td class="empty" colspan="7">No promotions match. Choose another month, retailer or brand.</td></tr>`;
+    }
+
+    function render() {
+      // the promotion the review acts on: the biggest loss with the scorecard, the top seller in today's report
+      if (t === 0) { open = ""; draw(); pick = mode === "new" ? shown.find((p) => p.now.flag === "Lost money") : shown[0]; }
+      if (mode === "new" && t >= 1 && pick) open = pick.promo_id;
+      draw();
+      const end = t === 2, none = !pick;
+      $("banner").className = "banner";
+      $("banner").textContent = "";
+      if (pick && mode === "new" && t === 2) { $("banner").className = "banner b-good"; $("banner").textContent = `Not booked again: ${promoName(pick)}. It lost ${usd(pick.now.net)}.`; }
+      if (pick && mode === "today" && t === 1) { $("banner").className = "banner b-info"; $("banner").textContent = `Booked again for next month: ${promoName(pick)}, sales up ${pct(pick.uplift)}.`; }
+      if (pick && mode === "today" && t === 2) {
+        const s = score(pick, true);
+        $("banner").className = "banner b-bad";
+        $("banner").textContent = s.net === null ? `Finance can't score ${promoName(pick)}: no ordinary weeks to compare with.`
+          : `Finance closes the books: ${promoName(pick)} ${s.net < 0 ? "lost" : "made"} ${usd(s.net)}. The repeat is already booked.`;
+      }
+      $("clock").innerHTML = STEPS[mode].map(([when, what], i) => `<li class="${i < t ? "past" : i === t ? "now" : ""}"><b>${when}</b><span>${i <= t ? what : ""}</span></li>`).join("");
+      $("next").disabled = end || none;
+      $("next").classList.toggle("pulse", !end && !none);
+      $("next").textContent = end ? "Review done" : NEXT[mode][t];
+      const tip = none ? (mode === "new" ? "No promotion lost money in this selection. Choose another month, retailer or brand." : "No promotions match. Choose another month, retailer or brand.")
+        : mode === "new" ? ["You are the brand manager in the monthly review. Tap \"Open the biggest loss\".",
+            "Each bar is one piece of the sum, with its source table. Tap \"Don't book it again\".",
+            "The loss is caught before the repeat. Choose Today's report above to compare, or open the Tiger Analytics team view."][t]
+        : ["Today the review sees sales only. Tap \"Book the top seller again\".",
+            "Tap \"Finance closes the books\" to see what the repeat cost.",
+            "The loss shows up after the repeat is booked. Choose With the scorecard above to compare."][t];
+      $("howto").innerHTML = "<b>How to try it</b>";
+      $("howto").append(tip);
     }
 
     $("rows").onclick = (e) => {
-      const row = e.target.closest("tr.row");
+      const row = e.target.closest("tr.prow");
       if (!row) return;
       open = open === row.dataset.id ? "" : row.dataset.id;
       if (open) track("feature_used", { promo: open });
       draw();
       $("rows").querySelector(`[data-id="${row.dataset.id}"] .open`).focus();
     };
-    for (const id of ["month", "retailer", "brand", "after"]) $(id).onchange = () => { track("step_done", { step: id }); draw(); };
-    document.querySelectorAll("[name=view]").forEach((r) => (r.onchange = () => { track("step_done", { step: "view_" + r.value }); draw(); }));
+    $("next").onclick = () => { t++; track("step_done", { step: `review_${t}`, mode }); render(); };
+    $("restart").onclick = () => { t = 0; render(); };
+    document.querySelectorAll("input[name=mode]").forEach((r) => (r.onchange = () => { mode = r.value; t = 0; track("step_done", { step: `mode_${mode}` }); render(); }));
+    for (const id of ["month", "retailer", "brand"]) $(id).onchange = () => { track("step_done", { step: id }); t = 0; render(); };
+    $("after").onchange = () => { track("feature_used", { feature: "after_weeks" }); draw(); };
+
+    // ---- One switch between the customer view (default) and the Tiger Analytics team view. ----
+    function showView(which) {
+      const team = which === "team";
+      $("cust").hidden = team; $("team").hidden = !team;
+      $("viewtoggle").setAttribute("aria-checked", team);
+      document.querySelector(".side-c").classList.toggle("on", !team);
+      document.querySelector(".side-t").classList.toggle("on", team);
+      $("live-hint").textContent = team ? "Change the retailer or the two weeks after: every number recomputes from the sample promotions." : "Step through the brand manager's monthly review.";
+      track("feature_used", { feature: "switch_view", view: which });
+    }
+    $("viewtoggle").onclick = () => showView($("team").hidden ? "team" : "cust");
+    document.querySelectorAll(".viewswitch .side").forEach((e) => (e.onclick = () => showView(e.dataset.view)));
+    if (location.hash === "#team") showView("team");   // direct link to the team view
+
+    // ---- Dark theme by default, remembered per browser. ----
+    function setTheme(dark) {
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      $("themetoggle").setAttribute("aria-checked", dark);
+      localStorage.setItem("theme", dark ? "dark" : "light");
+    }
+    $("themetoggle").onclick = () => setTheme(document.documentElement.dataset.theme !== "dark");
+    setTheme(document.documentElement.dataset.theme === "dark");
+
+    // ---- Team view: the year's results, same counts as the headline and by_retailer queries. ----
+    function team() {
+      const after = $("t-after").checked, ret = $("t-retailer").value;
+      const all = promos.map((p) => ({ ...p, s: score(p, after) }));
+      const rows = all.filter((p) => !ret || p.retailer === ret);
+      const lost = rows.filter((p) => p.s.flag === "Lost money");
+      const net = rows.reduce((a, p) => a + (p.s.net ?? 0), 0);
+      const stats = [
+        [`${lost.length} of ${rows.length}`, "promotions lost money", true],
+        [usdk(lost.reduce((a, p) => a + p.s.net, 0)), "margin lost on them"],
+        [`${lost.filter((p) => p.uplift > 0).length} of ${lost.length}`, "of the losers had raised sales"],
+        [usdk(net), "net margin, all promotions"],
+      ];
+      $("stats").innerHTML = stats.map((s) => `<div class="stat${s[2] ? " hl" : ""}"><b></b><span></span></div>`).join("");
+      $("stats").querySelectorAll(".stat").forEach((el, i) => { el.querySelector("b").textContent = stats[i][0]; el.querySelector("span").textContent = stats[i][1]; });
+      const by = [...new Set(all.map((p) => p.retailer))].map((r) => {
+        const sel = all.filter((p) => p.retailer === r);
+        return [r, sel.length, sel.filter((p) => p.s.flag === "Lost money").length];
+      }).sort((a, b) => b[2] / b[1] - a[2] / a[1]);
+      $("compare").innerHTML = `<p class="lbl" style="margin:0">Share of promotions that lost money, by retailer</p>` +
+        by.map(([r, n, l]) => `<div class="crow"${r === ret ? ' style="font-weight:700"' : ""}><span>${r}, ${n} promotions</span><div class="track"><div class="fill" style="width:${(100 * l / n).toFixed(1)}%"></div></div><span class="num">${l} lost</span></div>`).join("");
+    }
+    ["t-retailer", "t-after"].forEach((id) => ($(id).onchange = () => { track("step_done", { step: id }); team(); }));
 
     loadData().then(({ views }) => {
       promos = views.scorecard; skus = views.sku_detail;
@@ -213,11 +525,31 @@
       options("month", "All months", months, monthName);
       options("retailer", "All retailers", uniq((p) => p.retailer).sort());
       options("brand", "All brands", uniq((p) => p.brand).sort());
-      $("month").value = open ? "" : months[0]; // newest month, the one in this month's review
-      draw();
-      if (open) document.querySelector(`[data-id="${CSS.escape(open)}"]`)?.scrollIntoView();
-      else { open = document.querySelector("tr.row").dataset.id; draw(); } // start on the biggest loss
+      $("month").value = months[0]; // newest month, the one in this month's review
+      uniq((p) => p.retailer).sort().forEach((r) => $("t-retailer").add(new Option(r, r)));
+      const first = months[months.length - 1], last = months[0];
+      $("src-note").textContent = `Synthetic, not client data: ${promos.length} sample promotions at ${uniq((p) => p.retailer).length} retailers, ${monthName(first)} to ${monthName(last)}. Discounts, sales lifts and fees are my assumptions.`;
+      render();
+      team();
     }).catch(() => ($("summary").innerHTML = "The promotions didn't load. Reload the page to try again."));
+  </script>
+  <script src="guide.js"></script>
+  <script>
+    // ---- Guide: one step at a time, it rings the next thing to tap and moves on when the visitor does it. ----
+    const G = [
+      { el: "#next", text: "Tap the blue \"Open the biggest loss\" button", why: "October's review with margin next to sales: most promotions that sold more lost money.", done: () => mode === "new" && t >= 1 },
+      { el: "#next", text: "Tap \"Don't book it again\"", why: "The open row shows where the money went, piece by piece, with its source table.", done: () => mode === "new" && t >= 2 },
+      { el: "label[for=m-today]", text: "Now tap \"Today's report\" to compare", why: "The same review as it runs today, with sales only.", done: () => mode === "today" },
+      { el: "#next", text: "Tap \"Book the top seller again\"", why: "Every promotion raised sales, so the top one looks safe to repeat.", done: () => mode === "today" && t >= 1 },
+      { el: "#next", text: "Tap \"Finance closes the books\"", why: "Weeks later the cost arrives, after the repeat is booked.", done: () => mode === "today" && t >= 2 },
+      { el: "#viewtoggle", text: "Flip this switch to the Tiger Analytics team view", why: "The whole year's numbers, for the team that runs the review with the client.", done: () => !$("team").hidden },
+      { el: "#t-after-label", text: "Untick \"Count the two weeks after\"", why: "See how many losses you'd miss by scoring on the day a promotion ends.", done: () => !$("t-after").checked },
+      { el: ".verify", text: "Every number links to its SQL and CSV here", why: "That's the whole prototype. Tap \"Guide me\" any time to go again.", finish: true },
+    ];
+    Guide.init({
+      reset: () => { showView("cust"); $("m-new").checked = true; mode = "new"; t = 0; render(); $("t-after").checked = true; team(); },
+      steps: G,
+    });
   </script>
 </body>
 </html>
